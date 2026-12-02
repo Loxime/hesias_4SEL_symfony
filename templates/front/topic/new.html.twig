@@ -1,0 +1,47 @@
+{% extends 'front/base.html.twig' %}
+{% from 'front/common/_icons.html.twig' import icon %}
+
+{% block title %}Nouveau topic · Reddit-Ish{% endblock %}
+
+{% block body %}
+    <a href="{{ path('app_home') }}" class="back-link" id="breadcrumb-home">{{ icon('arrowLeft') }} Retour au fil</a>
+
+    <div class="row g-4 g-xl-5">
+        <div class="col-lg-8">
+            <section class="topic form-card" id="topic-new">
+                <h1 class="topic-title mb-1">Nouveau topic</h1>
+                <p class="text-muted mb-4">Lancez une discussion avec la communauté.</p>
+
+                {{ form_start(form, {attr: {id: 'topic-form', novalidate: 'novalidate'}}) }}
+                    {{ form_row(form.title, {id: 'topic-form-title'}) }}
+                    {{ form_row(form.category, {id: 'topic-form-category'}) }}
+                    {{ form_row(form.content, {id: 'topic-form-content'}) }}
+                    {{ form_row(form.picture, {id: 'topic-form-picture'}) }}
+
+                    <div class="picture-preview d-none" id="topic-picture-preview">
+                        <img src="" alt="Aperçu de l’image">
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{{ path('app_home') }}" class="btn btn-ghost px-4" id="topic-form-cancel">Annuler</a>
+                        <button type="submit" class="btn btn-primary px-4" id="topic-form-submit">Publier le topic</button>
+                    </div>
+                {{ form_end(form) }}
+            </section>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="sidebar-sticky">
+                <section class="panel" id="topic-new-tips">
+                    <h2 class="panel-title">{{ icon('pen') }} Bien rédiger</h2>
+                    <ul class="tips">
+                        <li>Un titre précis donne envie de cliquer.</li>
+                        <li>Choisissez la catégorie la plus proche du sujet.</li>
+                        <li>Donnez du contexte : ce que vous avez essayé, ce que vous cherchez.</li>
+                        <li>Restez bienveillant·e, toujours.</li>
+                    </ul>
+                </section>
+            </div>
+        </aside>
+    </div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% from 'front/common/_icons.html.twig' import icon %}
+<header class="site-header" id="navbar">
+    <div class="container d-flex align-items-center gap-3">
+        <a class="brand" href="{{ path('app_home') }}" id="navbar-brand">
+            <span class="brand-mark" aria-hidden="true">R</span>
+            <span class="brand-word d-none d-sm-inline">Reddit<span>-Ish</span></span>
+        </a>
+
+        <div class="search flex-grow-1" id="search" data-search-url="{{ path('app_topic_search') }}" data-state="idle">
+            {{ icon('search', 'search-icon') }}
+            <input type="search"
+                   class="search-input"
+                   id="search-input"
+                   name="q"
+                   placeholder="Rechercher…"
+                   autocomplete="off"
+                   role="combobox"
+                   aria-expanded="false"
+                   aria-label="Rechercher un topic"
+                   aria-controls="search-results">
+            <kbd class="search-kbd d-none d-md-inline" aria-hidden="true">/</kbd>
+            <div class="search-results d-none" id="search-results" role="listbox"></div>
+        </div>
+
+        <nav class="d-flex align-items-center gap-2 ms-auto">
+            {% if app.user %}
+                <a class="btn btn-primary btn-sm px-3" href="{{ path('app_topic_new') }}" id="navbar-new-topic" title="Nouveau topic">
+                    {{ icon('plus') }}<span class="d-none d-md-inline ms-1">Nouveau topic</span>
+                </a>
+                <span class="user-chip" id="navbar-user-chip">
+                    {% include 'front/common/_avatar.html.twig' with {user: app.user, size: 'sm'} only %}
+                    <span class="d-none d-md-inline" id="navbar-user">{{ app.user.nickname }}</span>
+                </span>
+                <a class="btn btn-ghost btn-sm" href="{{ path('app_logout') }}" id="navbar-logout" title="Déconnexion">
+                    {{ icon('logout') }}<span class="d-none d-lg-inline ms-1">Déconnexion</span>
+                </a>
+            {% else %}
+                <a class="btn btn-primary btn-sm px-3" href="{{ path('app_login') }}" id="navbar-login">
+                    {{ icon('login') }}<span class="ms-1">Connexion</span>
+                </a>
+            {% endif %}
+        </nav>
+    </div>
+</header>

@@ -1,0 +1,91 @@
+{% extends 'front/base.html.twig' %}
+{% from 'front/common/_icons.html.twig' import icon %}
+
+{% block title %}Reddit-Ish · Derniers topics{% endblock %}
+
+{% block body %}
+    <div class="row g-4 g-xl-5">
+        <div class="col-lg-8">
+            <div class="feed-header">
+                <div>
+                    <h1 class="feed-title">{{ icon('flame') }} Derniers topics</h1>
+                    <p class="text-muted mb-0">Les discussions les plus récentes de la communauté.</p>
+                </div>
+            </div>
+
+            <div class="feed" id="topic-list">
+                {% for topic in topics %}
+                    {% set comments = commentCounts[topic.id] ?? 0 %}
+                    <article class="post" data-test="topic-card" data-topic-id="{{ topic.id }}">
+                        <div class="post-body">
+                            <div class="post-meta">
+                                <span class="chip" data-test="topic-category">{{ topic.category.name }}</span>
+                                <span class="post-author">
+                                    {% include 'front/common/_avatar.html.twig' with {user: topic.author, size: 'xs'} only %}
+                                    <span data-test="topic-author">{{ topic.author.nickname }}</span>
+                                </span>
+                                <time datetime="{{ topic.createdAt|date('c') }}" title="{{ topic.createdAt|date('d/m/Y à H:i') }}">{{ topic.createdAt|time_ago }}</time>
+                            </div>
+                            <h2 class="post-title">
+                                <a href="{{ path('app_topic_show', {id: topic.id}) }}" class="stretched-link" data-test="topic-link">{{ topic.title }}</a>
+                            </h2>
+                            <p class="post-excerpt">{{ topic.content }}</p>
+                            <div class="post-footer">
+                                <span class="pill">{{ icon('comment') }} {{ comments }} commentaire{{ comments > 1 ? 's' }}</span>
+                            </div>
+                        </div>
+                        {% if topic.picture %}
+                            <img src="{{ topic.picture|picture_url(topic.id) }}" class="post-thumb" alt="" loading="lazy" width="132" height="99">
+                        {% endif %}
+                    </article>
+                {% else %}
+                    <div class="empty-state" id="topic-list-empty">
+                        <p class="h5">Aucun topic pour le moment.</p>
+                        <p class="text-muted mb-0">Le calme avant la tempête.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if pageCount > 1 %}
+                <nav class="pager" aria-label="Pagination des topics" id="pagination">
+                    <a class="btn btn-ghost {{ page <= 1 ? 'disabled' }}" href="{{ path('app_home', {page: page - 1}) }}" id="pagination-prev" {% if page <= 1 %}aria-disabled="true" tabindex="-1"{% endif %}>← Précédent</a>
+                    <span class="pager-current" id="pagination-current">Page {{ page }} / {{ pageCount }}</span>
+                    <a class="btn btn-ghost {{ page >= pageCount ? 'disabled' }}" href="{{ path('app_home', {page: page + 1}) }}" id="pagination-next" {% if page >= pageCount %}aria-disabled="true" tabindex="-1"{% endif %}>Suivant →</a>
+                </nav>
+            {% endif %}
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="sidebar-sticky">
+                <section class="panel panel-hero" id="sidebar-about">
+                    <h2 class="h5">Bienvenue sur Reddit-Ish</h2>
+                    <p>Posez vos questions, partagez vos projets, débattez (poliment).</p>
+                    <dl class="stats">
+                        <div><dt>Topics</dt><dd id="stat-topics">{{ stats.topics }}</dd></div>
+                        <div><dt>Membres</dt><dd id="stat-members">{{ stats.members }}</dd></div>
+                        <div><dt>Commentaires</dt><dd id="stat-comments">{{ stats.comments }}</dd></div>
+                    </dl>
+                    {% if app.user %}
+                        <a href="{{ path('app_topic_new') }}" class="btn btn-light w-100 fw-semibold mt-2" id="sidebar-new-topic">{{ icon('pen') }}<span class="ms-2">Créer un topic</span></a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-light w-100 fw-semibold mt-2" id="sidebar-login">Se connecter pour participer</a>
+                    {% endif %}
+                </section>
+
+                {% if popularCategories is not empty %}
+                    <section class="panel" id="sidebar-categories">
+                        <h2 class="panel-title">{{ icon('tag') }} Catégories populaires</h2>
+                        <ul class="category-list">
+                            {% for item in popularCategories %}
+                                <li data-test="popular-category">
+                                    <span>{{ item.category.name }}</span>
+                                    <span class="count">{{ item.topicCount }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+{% endblock %}

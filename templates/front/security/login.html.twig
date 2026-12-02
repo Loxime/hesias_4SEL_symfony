@@ -1,0 +1,51 @@
+{% extends 'front/base.html.twig' %}
+
+{% block title %}Connexion · Reddit-Ish{% endblock %}
+{% block body_class %}page-login{% endblock %}
+
+{% block body %}
+    <div class="login-shell">
+        <aside class="login-aside">
+            <span class="brand-mark brand-mark-lg" aria-hidden="true">R</span>
+            <h2>Rejoignez la discussion.</h2>
+            <p>Des topics sur la tech, l’art, le cinéma et tout le reste. Connectez-vous pour participer.</p>
+            <ul class="login-bubbles" aria-hidden="true">
+                <li>« Rust ou Go pour un premier backend ? »</li>
+                <li>« Vos films préférés de 2026 ? »</li>
+                <li>« Le futur des microservices »</li>
+            </ul>
+        </aside>
+
+        <section class="login-panel">
+            <h1 class="h3 mb-1">Connexion</h1>
+            <p class="text-muted mb-4">Content de vous revoir 👋</p>
+
+            {% if error %}
+                <div class="alert alert-danger" id="login-error" data-test="login-error">
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            <form method="post" action="{{ path('app_login') }}" id="login-form">
+                <div class="mb-3">
+                    <label for="login-email" class="form-label">Email</label>
+                    <input type="email" value="{{ last_username }}" name="email" id="login-email" class="form-control form-control-lg" placeholder="vous@exemple.com" autocomplete="email" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="login-password" class="form-label">Mot de passe</label>
+                    <input type="password" name="password" id="login-password" class="form-control form-control-lg" placeholder="••••••••" autocomplete="current-password" required>
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                {% set target = app.request.query.get('_target_path', '') %}
+                {% if target starts with '/' and not (target starts with '//') and not ('\\' in target) %}
+                    <input type="hidden" name="_target_path" value="{{ target }}">
+                {% endif %}
+
+                <button class="btn btn-primary btn-lg w-100" type="submit" id="login-submit">Se connecter</button>
+            </form>
+
+            <a href="{{ path('app_home') }}" class="d-inline-block mt-4 small link-muted">← Retour au fil</a>
+        </section>
+    </div>
+{% endblock %}

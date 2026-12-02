@@ -1,0 +1,2 @@
+{# Initials avatar with a stable color per user. Params: user, size (sm|md|lg) #}
+<span class="avatar avatar-{{ size|default('md') }}" style="--avatar-hue: {{ user.nickname|hue }}" aria-hidden="true">{{ user.nickname|initials }}</span>

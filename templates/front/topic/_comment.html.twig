@@ -1,0 +1,49 @@
+{% from 'front/common/_icons.html.twig' import icon %}
+{% set score = voteScores[comment.id] ?? 0 %}
+{% set answers = comment.answers|filter(a => a.topic.id == comment.topic.id)|sort((a, b) => b.createdAt <=> a.createdAt) %}
+<div class="comment" id="comment-{{ comment.id }}" data-test="comment" data-comment-id="{{ comment.id }}">
+    <div class="comment-gutter">
+        {% include 'front/common/_avatar.html.twig' with {user: comment.author, size: 'sm'} only %}
+    </div>
+    <div class="comment-main">
+        <div class="comment-bubble">
+            <div class="comment-head">
+                <strong data-test="comment-author">{{ comment.author.nickname }}</strong>
+                <time class="text-muted" datetime="{{ comment.createdAt|date('c') }}" title="{{ comment.createdAt|date('d/m/Y à H:i') }}">{{ comment.createdAt|time_ago }}</time>
+            </div>
+            <p class="comment-content" data-test="comment-content">{{ comment.content|nl2br }}</p>
+        </div>
+
+        <div class="comment-actions">
+            <span class="score {{ score > 0 ? 'score-up' : (score < 0 ? 'score-down' : '') }}" title="Score des votes">
+                {{ icon('up') }}<span data-test="comment-score">{{ score > 0 ? '+' }}{{ score }}</span>{{ icon('up', 'flip') }}
+            </span>
+
+            {% if app.user %}
+                <button type="button" class="reply-btn" data-reply-to="{{ comment.id }}" data-reply-author="{{ comment.author.nickname }}" data-test="reply-button">
+                    {{ icon('reply') }} Répondre
+                </button>
+            {% endif %}
+
+            {% if answers is not empty %}
+                <button class="replies-toggle collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#answers-{{ comment.id }}"
+                        aria-expanded="false"
+                        aria-controls="answers-{{ comment.id }}"
+                        data-test="answers-toggle">
+                    {{ icon('chevron') }}
+                    {{ answers|length }} réponse{{ answers|length > 1 ? 's' }}
+                </button>
+            {% endif %}
+        </div>
+
+        {% if answers is not empty %}
+            <div id="answers-{{ comment.id }}" class="collapse replies" data-test="answers">
+                {% for answer in answers %}
+                    {% include 'front/topic/_comment.html.twig' with {comment: answer, voteScores: voteScores} only %}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>

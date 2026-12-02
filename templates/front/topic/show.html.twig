@@ -1,0 +1,87 @@
+{% extends 'front/base.html.twig' %}
+{% from 'front/common/_icons.html.twig' import icon %}
+
+{% block title %}{{ topic.title }} · Reddit-Ish{% endblock %}
+
+{% block body %}
+    <a href="{{ path('app_home') }}" class="back-link" id="breadcrumb-home">{{ icon('arrowLeft') }} Retour au fil</a>
+
+    <div class="row g-4 g-xl-5">
+        <div class="col-lg-8">
+            <article class="topic" id="topic" data-topic-id="{{ topic.id }}">
+                <header class="topic-header">
+                    {% include 'front/common/_avatar.html.twig' with {user: topic.author, size: 'md'} only %}
+                    <div>
+                        <div class="fw-semibold" id="topic-author">{{ topic.author.nickname }}</div>
+                        <div class="small text-muted">
+                            <time datetime="{{ topic.createdAt|date('c') }}" title="{{ topic.createdAt|date('d/m/Y à H:i') }}">{{ topic.createdAt|time_ago }}</time>
+                            {% if topic.updatedAt %}· modifié {{ topic.updatedAt|time_ago }}{% endif %}
+                        </div>
+                    </div>
+                    <span class="chip ms-auto" id="topic-category">{{ topic.category.name }}</span>
+                </header>
+
+                <h1 class="topic-title" id="topic-title">{{ topic.title }}</h1>
+                <div class="topic-content" id="topic-content">{{ topic.content|nl2br }}</div>
+
+                {% if topic.picture %}
+                    <img src="{{ topic.picture|picture_url(topic.id) }}" class="topic-picture" alt="" width="800" height="600">
+                {% endif %}
+            </article>
+
+            <section class="comments" id="comments">
+                <h2 class="comments-title">{{ icon('comment') }} <span>Commentaires (<span id="comment-count">{{ commentCount }}</span>)</span></h2>
+
+                {% if form %}
+                    <div class="composer" id="comment-form">
+                        {% include 'front/common/_avatar.html.twig' with {user: app.user, size: 'sm'} only %}
+                        <div class="flex-grow-1">
+                            {{ form_start(form, {attr: {id: 'comment-form-el', novalidate: 'novalidate'}}) }}
+                                <div class="reply-banner {{ form.parent.vars.value ? '' : 'd-none' }}" id="reply-banner">
+                                    {{ icon('reply') }}
+                                    <span>En réponse à <strong id="reply-to-author"></strong></span>
+                                    <button type="button" class="reply-cancel" id="reply-cancel" title="Annuler la réponse" aria-label="Annuler la réponse">{{ icon('x') }}</button>
+                                </div>
+                                {{ form_row(form.content, {label_attr: {class: 'visually-hidden'}, id: 'comment-content'}) }}
+                                {{ form_widget(form.parent, {id: 'comment-parent'}) }}
+                                <div class="d-flex justify-content-end">
+                                    <button type="submit" class="btn btn-primary px-4" id="comment-submit">Publier</button>
+                                </div>
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="composer composer-guest" id="comment-login">
+                        <span>Envie de participer à la discussion ?</span>
+                        <a href="{{ path('app_login', {_target_path: path('app_topic_show', {id: topic.id})}) }}" class="btn btn-primary btn-sm px-3" id="comment-login-link">Se connecter pour répondre</a>
+                    </div>
+                {% endif %}
+
+                <div class="thread">
+                    {% for comment in comments %}
+                        {% include 'front/topic/_comment.html.twig' with {comment: comment, voteScores: voteScores} only %}
+                    {% else %}
+                        <div class="empty-state" id="comments-empty">
+                            <p class="h6 mb-1">Aucun commentaire pour le moment.</p>
+                            <p class="text-muted small mb-0">Soyez le premier à lancer la discussion.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="sidebar-sticky">
+                <section class="panel" id="topic-info">
+                    <h2 class="panel-title">À propos de ce topic</h2>
+                    <dl class="info-list">
+                        <div><dt>Catégorie</dt><dd>{% if topic.category.parent %}<span class="text-muted">{{ topic.category.parent.name }} › </span>{% endif %}{{ topic.category.name }}</dd></div>
+                        <div><dt>Publié le</dt><dd>{{ topic.createdAt|date('d/m/Y à H:i') }}</dd></div>
+                        {% if topic.updatedAt %}<div><dt>Modifié le</dt><dd>{{ topic.updatedAt|date('d/m/Y à H:i') }}</dd></div>{% endif %}
+                        <div><dt>Commentaires</dt><dd>{{ commentCount }}</dd></div>
+                    </dl>
+                </section>
+            </div>
+        </aside>
+    </div>
+{% endblock %}
