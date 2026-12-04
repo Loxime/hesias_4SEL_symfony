@@ -81,14 +81,15 @@ jobs:
         id: site
         if: ${{ always() && steps.allure.outcome == 'success' && steps.accessibility-report.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         run: |
-          mkdir -p var/allure-report/axe-core-html-report
-          cp -a var/axe-core-html-report/. var/allure-report/axe-core-html-report/
+          mkdir -p var/pages-site/axe-core-html-report
+          cp -R var/allure-report/. var/pages-site/
+          cp -R var/axe-core-html-report/. var/pages-site/axe-core-html-report/
       - name: Upload Pages artifact
         id: pages
         if: ${{ always() && steps.site.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         uses: actions/upload-pages-artifact@v3
         with:
-          path: var/allure-report
+          path: var/pages-site
       - name: Stop containers
         if: ${{ always() }}
         run: docker compose down
