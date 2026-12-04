@@ -63,6 +63,9 @@ l-node:
 	@docker compose logs node -f
 
 panther-test:
+	@docker compose -f compose.yaml -f docker/compose.panther.yaml -f docker/compose.panther-gui.yaml run --rm --no-deps -T php php bin/phpunit $(ARGS)
+
+panther-test-headless:
 	@docker compose -f compose.yaml -f docker/compose.panther.yaml run --rm --no-deps -T php php bin/phpunit $(ARGS)
 
 test-db:

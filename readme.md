@@ -122,10 +122,11 @@ Un `Makefile` existe pour simplifier le lancement du projet :
 - `make php` : entre le conteneur PHP (pour lancer les commandes Symfony)
 - `make node` : entre le conteneur NODE (pour lancer le `npm run watch`)
 - `make l-node` : affiche les logs du conteneur node
-- `make panther-test` : lance les tests PHPUnit, y compris les tests Panther, avec Chrome sans interface graphique. Utilisez `ARGS="chemin/du/test"` pour cibler un test.
+- `make panther-test` : lance les tests PHPUnit et ouvre Chrome pendant les tests Panther. Sous WSL, WSLg doit être actif et `DISPLAY` défini. Utilisez `ARGS="chemin/du/test"` pour cibler un test.
+- `make panther-test-headless` : lance la même suite sans fenêtre Chrome, comme en CI.
 - `make test-db` : crée si nécessaire la base de test séparée et applique ses migrations, sans réinitialiser les données existantes. Lancez cette commande avant `make panther-test`.
 
-Les tests PHPUnit comprennent des tests unitaires PHP et des tests de parcours avec Panther/Selenium. Les résultats Allure sont écrits dans `var/allure-results`. Pour construire et consulter le rapport HTML avec Docker :
+Les tests PHPUnit comprennent des tests unitaires PHP et des tests de parcours avec Panther/Selenium. Les pages de navigateur sont regroupées dans `tests/Page` et utilisent des attentes explicites. En cas d'échec d'un test navigateur, Panther enregistre une capture dans `var/error-screenshots` et Allure l'ajoute au test concerné. Les résultats Allure sont écrits dans `var/allure-results`. Pour construire et consulter le rapport HTML avec Docker :
 
 ```bash
 docker build -f docker/Dockerfile --target allure -t hesias-allure .

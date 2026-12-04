@@ -5,9 +5,13 @@ namespace App\Tests;
 use App\Twig\AppExtension;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Qameta\Allure\Attribute\DisplayName;
+use Qameta\Allure\Attribute\Feature;
 
+#[Feature('Twig filters')]
 final class AppExtensionTest extends TestCase
 {
+    #[DisplayName('Initials support lowercase and Unicode names')]
     #[DataProvider('initialsCases')]
     public function testInitials(?string $value, string $expected): void
     {
@@ -22,6 +26,7 @@ final class AppExtensionTest extends TestCase
         yield 'unicode' => ['émile', 'ÉM'];
     }
 
+    #[DisplayName('Only seeded Picsum URLs are changed')]
     public function testPictureUrlOnlyChangesPicsumUrlsWithSeed(): void
     {
         $extension = new AppExtension();
@@ -31,6 +36,7 @@ final class AppExtensionTest extends TestCase
         self::assertSame('https://example.com/image.jpg', $extension->pictureUrl('https://example.com/image.jpg', 1));
     }
 
+    #[DisplayName('Avatar hues are stable and within range')]
     public function testHueIsStableAndWithinRange(): void
     {
         $extension = new AppExtension();
@@ -40,6 +46,7 @@ final class AppExtensionTest extends TestCase
         self::assertLessThan(360, $hue);
     }
 
+    #[DisplayName('Relative dates handle empty, recent and plural values')]
     public function testTimeAgoHandlesNullRecentAndPluralDates(): void
     {
         $extension = new AppExtension();

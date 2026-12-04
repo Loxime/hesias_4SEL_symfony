@@ -8,9 +8,13 @@ use App\Entity\Topic;
 use App\Entity\User;
 use App\Entity\Vote;
 use PHPUnit\Framework\TestCase;
+use Qameta\Allure\Attribute\DisplayName;
+use Qameta\Allure\Attribute\Feature;
 
+#[Feature('Entity relationships')]
 final class EntityRelationshipsTest extends TestCase
 {
+    #[DisplayName('User roles are unique and include the default role')]
     public function testUserRolesAreUniqueAndAlwaysIncludeUser(): void
     {
         $user = (new User())->setEmail('alice@example.test')->setRoles(['ROLE_ADMIN', 'ROLE_USER', 'ROLE_ADMIN']);
@@ -18,12 +22,14 @@ final class EntityRelationshipsTest extends TestCase
         self::assertSame(['ROLE_ADMIN', 'ROLE_USER'], array_values($user->getRoles()));
     }
 
+    #[DisplayName('Serialized users do not expose password hashes')]
     public function testSerializationDoesNotExposePasswordHash(): void
     {
         $user = (new User())->setPassword('secret-hash');
         self::assertStringNotContainsString('secret-hash', serialize($user));
     }
 
+    #[DisplayName('User topics and comments stay consistent')]
     public function testUserTopicsAndCommentsRemainConsistent(): void
     {
         $user = new User();
@@ -39,6 +45,7 @@ final class EntityRelationshipsTest extends TestCase
         self::assertNull($comment->getAuthor());
     }
 
+    #[DisplayName('Removing an old relationship preserves the new owner')]
     public function testRemovingOldRelationshipDoesNotClearNewOwner(): void
     {
         $old = new User();
@@ -50,6 +57,7 @@ final class EntityRelationshipsTest extends TestCase
         self::assertSame($new, $topic->getAuthor());
     }
 
+    #[DisplayName('Category, comment and vote relationships stay consistent')]
     public function testCategoryChildrenAndCommentRelationships(): void
     {
         $parent = new Category();

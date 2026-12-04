@@ -1,0 +1,7 @@
+services:
+  php:
+    environment:
+      DISPLAY: ${DISPLAY:?DISPLAY is required for visible Chrome}
+      PANTHER_NO_HEADLESS: '1'
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro

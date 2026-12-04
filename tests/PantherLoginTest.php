@@ -2,48 +2,47 @@
 
 namespace App\Tests;
 
-use Facebook\WebDriver\Exception\NoSuchElementException;
-use Facebook\WebDriver\Exception\TimeoutException;
-use Symfony\Component\Panther\PantherTestCase;
+use App\Tests\Page\LoginPage;
+use Qameta\Allure\Attribute\Description;
+use Qameta\Allure\Attribute\DisplayName;
+use Qameta\Allure\Attribute\Feature;
+use Qameta\Allure\Attribute\Story;
 
-final class PantherLoginTest extends PantherTestCase
+#[Feature('Authentication')]
+#[Story('Login in Chrome')]
+final class PantherLoginTest extends BrowserTestCase
 {
+    #[DisplayName('The login form is available')]
+    #[Description('An anonymous visitor can see and use the login form.')]
     public function testLoginFormIsDisplayedInChrome(): void
     {
-        $client = PantherLoginTest::createPantherClient();
-        $client->request('GET', '/login');
+        $page = new LoginPage(self::createPantherClient());
+        $page->open();
+        $page->waitForForm();
 
-        self::assertSelectorTextContains('h1', 'Connexion');
-        self::assertSelectorExists('#login-email');
-        self::assertSelectorExists('#login-password');
-        self::assertSelectorExists('#login-submit');
+        self::assertStringContainsString('Connexion', $page->title());
     }
 
+    #[DisplayName('Creating a topic requires authentication')]
+    #[Description('An anonymous visitor is redirected to the login page.')]
     public function testAnonymousUserIsRedirectedToLogin(): void
     {
-        $client = self::createPantherClient();
-        $client->request('GET', '/topic/new');
+        $page = new LoginPage(self::createPantherClient());
+        $page->open('/topic/new');
 
-        self::assertSelectorExists('#login-form');
-        self::assertStringContainsString('/login', $client->getCurrentURL());
+        self::assertStringContainsString('/login', $page->currentUrl());
     }
 
-    /**
-     * @throws NoSuchElementException
-     * @throws TimeoutException
-     */
+    #[DisplayName('Invalid credentials are rejected')]
+    #[Description('The login form shows an error when credentials are invalid.')]
     public function testInvalidCredentialsShowAnError(): void
     {
-        $client = self::createPantherClient();
-        $crawler = $client->request('GET', '/login');
-        $form = $crawler->selectButton('Se connecter')->form([
-            'email' => 'unknown@example.test',
-            'password' => 'incorrect-password',
-        ]);
-        $client->submit($form);
-        $client->waitFor('#login-error');
+        $page = new LoginPage(self::createPantherClient());
+        $page->open();
+        $page->submit('unknown@example.test', 'incorrect-password');
+        $page->waitForError();
 
-        self::assertSelectorExists('#login-error');
-        self::assertSelectorExists('#login-form');
+        self::assertStringContainsString('/login', $page->currentUrl());
+        $page->waitForForm();
     }
 }
