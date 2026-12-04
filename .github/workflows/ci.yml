@@ -1,0 +1,91 @@
+name: Tests and Allure
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: allure-pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      pages-ready: ${{ steps.pages.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match container user to runner
+        run: |
+          echo "USER_ID=$(id -u)" >> "$GITHUB_ENV"
+          echo "GROUP_ID=$(id -g)" >> "$GITHUB_ENV"
+      - name: Build containers
+        run: |
+          docker compose build php node
+          docker build -f docker/Dockerfile --target allure -t hesias-allure .
+      - name: Start database and PHP
+        run: |
+          docker compose up -d mariadb php
+          for attempt in $(seq 1 60); do
+            if docker compose exec -T mariadb mariadb-admin ping -h localhost -uroot -proot --silent; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Install dependencies
+        run: |
+          docker compose exec -T php composer install --no-interaction --no-scripts --prefer-dist
+          docker compose run --rm --no-deps -T node npm ci
+          docker compose run --rm --no-deps -T node npm run build
+      - name: Prepare isolated test database
+        run: |
+          docker compose exec -T php php bin/console doctrine:database:create --env=test --if-not-exists
+          docker compose exec -T php php bin/console doctrine:migrations:migrate --env=test --no-interaction
+      - name: Validate application
+        run: |
+          docker compose exec -T php php bin/console lint:container
+          docker compose exec -T php php bin/console lint:twig templates
+          docker compose exec -T php php bin/console lint:yaml config
+          docker compose exec -T php php bin/console doctrine:schema:validate --env=test
+      - name: Run PHPUnit and Selenium
+        id: tests
+        run: docker compose -f compose.yaml -f docker/compose.panther.yaml run --rm --no-deps -T php php bin/phpunit
+      - name: Generate Allure report
+        if: ${{ always() && steps.tests.outcome != 'skipped' }}
+        run: docker run --rm -v "$PWD:/work" hesias-allure generate var/allure-results -o var/allure-report --clean
+      - name: Upload test results and screenshots
+        if: ${{ always() && steps.tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            var/allure-results
+            var/error-screenshots
+          if-no-files-found: warn
+      - name: Upload Pages artifact
+        id: pages
+        if: ${{ always() && steps.tests.outcome != 'skipped' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: var/allure-report
+      - name: Stop containers
+        if: ${{ always() }}
+        run: docker compose down
+
+  deploy:
+    if: ${{ always() && needs.test.outputs.pages-ready == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

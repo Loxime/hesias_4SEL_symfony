@@ -40,5 +40,9 @@
     </source>
 
     <extensions>
+        <bootstrap class="Symfony\Component\Panther\ServerExtension" />
+        <bootstrap class="Qameta\Allure\PHPUnit\AllureExtension">
+            <parameter name="config" value="tests/allure.config.php" />
+        </bootstrap>
     </extensions>
 </phpunit>

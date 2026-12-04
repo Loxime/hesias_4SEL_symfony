@@ -122,6 +122,19 @@ Un `Makefile` existe pour simplifier le lancement du projet :
 - `make php` : entre le conteneur PHP (pour lancer les commandes Symfony)
 - `make node` : entre le conteneur NODE (pour lancer le `npm run watch`)
 - `make l-node` : affiche les logs du conteneur node
+- `make panther-test` : lance les tests PHPUnit, y compris les tests Panther, avec Chrome sans interface graphique. Utilisez `ARGS="chemin/du/test"` pour cibler un test.
+- `make test-db` : crée si nécessaire la base de test séparée et applique ses migrations, sans réinitialiser les données existantes. Lancez cette commande avant `make panther-test`.
+
+Les tests PHPUnit comprennent des tests unitaires PHP et des tests de parcours avec Panther/Selenium. Les résultats Allure sont écrits dans `var/allure-results`. Pour construire et consulter le rapport HTML avec Docker :
+
+```bash
+docker build -f docker/Dockerfile --target allure -t hesias-allure .
+docker run --rm -v "$PWD:/work" hesias-allure generate var/allure-results -o var/allure-report --clean
+```
+
+Le rapport est disponible dans `var/allure-report/index.html`. Les résultats s'accumulent entre les exécutions : utilisez un répertoire de résultats vide pour obtenir uniquement le dernier lancement.
+
+La CI exécute les contrôles et les tests dans Docker, conserve les résultats et les captures comme artefact, puis publie le rapport sur GitHub Pages depuis `main`. Dans les paramètres GitHub Pages du dépôt, sélectionner **GitHub Actions** comme source de publication. Les rapports publiés sur Pages peuvent être publics ; ne pas y inclure de données sensibles.
 
 
 Les conteneurs PHP et Node utilisent automatiquement votre UID/GID (`id -u` / `id -g`) via le `Makefile`. Si vous lancez `docker compose` directement, exportez-les avant : `export USER_ID=$(id -u) GROUP_ID=$(id -g)`

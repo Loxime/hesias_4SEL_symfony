@@ -61,3 +61,10 @@ node:
 
 l-node:
 	@docker compose logs node -f
+
+panther-test:
+	@docker compose -f compose.yaml -f docker/compose.panther.yaml run --rm --no-deps -T php php bin/phpunit $(ARGS)
+
+test-db:
+	@docker compose exec -T php php bin/console doctrine:database:create --env=test --if-not-exists
+	@docker compose exec -T php php bin/console doctrine:migrations:migrate --env=test --no-interaction

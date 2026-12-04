@@ -1,0 +1,5 @@
+services:
+  php:
+    shm_size: 1gb
+    security_opt:
+      - seccomp=docker/panther-seccomp.json

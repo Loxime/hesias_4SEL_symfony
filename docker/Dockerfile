@@ -34,6 +34,22 @@ FROM base AS dev
 RUN install-php-extensions xdebug
 COPY docker/xdebug.ini /usr/local/etc/php/conf.d/
 
+# Chrome for Testing and its matching driver, used by Panther.
+ARG CHROME_VERSION=158.0.8127.91
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    unzip libasound2 libatk-bridge2.0-0 libatk1.0-0 libcairo2 libcups2 libdbus-1-3 \
+    libdrm2 libgbm1 libglib2.0-0 libnspr4 libnss3 libpango-1.0-0 libx11-6 libx11-xcb1 \
+    libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 \
+    libxrandr2 && \
+    curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-linux64.zip" -o /tmp/chrome.zip && \
+    curl -fsSL "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chromedriver-linux64.zip" -o /tmp/chromedriver.zip && \
+    unzip -q /tmp/chrome.zip -d /opt && \
+    unzip -q /tmp/chromedriver.zip -d /opt && \
+    ln -s /opt/chrome-linux64/chrome /usr/local/bin/google-chrome && \
+    ln -s /opt/chromedriver-linux64/chromedriver /usr/local/bin/chromedriver && \
+    rm -rf /tmp/chrome.zip /tmp/chromedriver.zip /var/lib/apt/lists/*
+ENV PANTHER_CHROME_BINARY=/usr/local/bin/google-chrome
+
 # Install Symfony CLI
 RUN curl -sS https://get.symfony.com/cli/installer | bash && \
     mv /root/.config/symfony-cli/bin/symfony /usr/local/bin/symfony
@@ -84,4 +100,14 @@ RUN npm install && \
 FROM caddy:2.11 AS caddy
 
 COPY Caddyfile /etc/caddy/Caddyfile
+
+FROM eclipse-temurin:17-jre AS allure
+ARG ALLURE_VERSION=2.46.1
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && \
+    curl -fsSL "https://repo.maven.apache.org/maven2/io/qameta/allure/allure-commandline/${ALLURE_VERSION}/allure-commandline-${ALLURE_VERSION}.tgz" -o /tmp/allure.tgz && \
+    tar -xzf /tmp/allure.tgz -C /opt && \
+    ln -s "/opt/allure-${ALLURE_VERSION}" /opt/allure && \
+    rm /tmp/allure.tgz && rm -rf /var/lib/apt/lists/*
+WORKDIR /work
+ENTRYPOINT ["/opt/allure/bin/allure"]
 
