@@ -137,15 +137,6 @@ Le rapport est disponible dans `var/allure-report/index.html`. Les résultats s'
 
 La CI exécute les contrôles et les tests dans Docker, conserve les résultats et les captures comme artefact, puis publie le rapport sur GitHub Pages depuis `main`. Dans les paramètres GitHub Pages du dépôt, sélectionner **GitHub Actions** comme source de publication. Les rapports publiés sur Pages peuvent être publics ; ne pas y inclure de données sensibles.
 
-Un audit axe-core distinct analyse la page de connexion et génère un rapport HTML, sans ajouter ses résultats à Allure. Pour l'exécuter après installation des dépendances et préparation de la base de test :
-
-```bash
-docker compose -f compose.yaml -f docker/compose.panther.yaml run --rm --no-deps -T php php bin/phpunit -c accessibility/phpunit.xml
-docker compose run --rm --no-deps -T node node accessibility/report.cjs
-```
-
-Le rapport est disponible dans `var/axe-core-html-report/index.html` et, après publication, sous `axe-core-html-report/` à partir de l'adresse GitHub Pages d'Allure. Les violations apparaissent dans le rapport sans faire échouer l'audit ; une erreur d'exécution fait échouer la CI.
-
 
 Les conteneurs PHP et Node utilisent automatiquement votre UID/GID (`id -u` / `id -g`) via le `Makefile`. Si vous lancez `docker compose` directement, exportez-les avant : `export USER_ID=$(id -u) GROUP_ID=$(id -g)`
 

@@ -58,14 +58,6 @@ jobs:
         id: allure
         if: ${{ always() && steps.tests.outcome != 'skipped' }}
         run: docker run --rm -v "$PWD:/work" hesias-allure generate var/allure-results -o var/allure-report --clean
-      - name: Audit accessibility
-        id: accessibility
-        if: ${{ always() && steps.tests.outcome != 'skipped' }}
-        run: docker compose -f compose.yaml -f docker/compose.panther.yaml run --rm --no-deps -T php php bin/phpunit -c accessibility/phpunit.xml
-      - name: Generate accessibility report
-        id: accessibility-report
-        if: ${{ always() && steps.accessibility.outcome == 'success' }}
-        run: docker compose run --rm --no-deps -T node node accessibility/report.cjs
       - name: Upload test results and screenshots
         if: ${{ always() && steps.tests.outcome != 'skipped' }}
         uses: actions/upload-artifact@v4
@@ -74,22 +66,13 @@ jobs:
           path: |
             var/allure-results
             var/error-screenshots
-            var/axe-results
-            var/axe-core-html-report
           if-no-files-found: warn
-      - name: Assemble Pages site
-        id: site
-        if: ${{ always() && steps.allure.outcome == 'success' && steps.accessibility-report.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
-        run: |
-          mkdir -p var/pages-site/axe-core-html-report
-          cp -R var/allure-report/. var/pages-site/
-          cp -R var/axe-core-html-report/. var/pages-site/axe-core-html-report/
       - name: Upload Pages artifact
         id: pages
-        if: ${{ always() && steps.site.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        if: ${{ always() && steps.allure.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
         uses: actions/upload-pages-artifact@v3
         with:
-          path: var/pages-site
+          path: var/allure-report
       - name: Stop containers
         if: ${{ always() }}
         run: docker compose down
